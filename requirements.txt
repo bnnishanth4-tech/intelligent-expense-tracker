@@ -1,0 +1,7 @@
+Flask
+Flask-Login
+gunicorn
+pandas
+matplotlib
+scikit-learn
+numpy
