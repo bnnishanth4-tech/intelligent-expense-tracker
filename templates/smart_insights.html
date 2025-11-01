@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Insights</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <h2 class="text-center mb-4">💡 Smart Insights</h2>
+
+        <div class="card p-4 mb-4 shadow">
+            <h4>📈 Predicted Next Month's Total Expense:</h4>
+            <h3 class="text-success">₹{{ predicted | round(2) }}</h3>
+        </div>
+
+        <div class="card p-4 mb-4 shadow">
+            <h4>📊 Monthly Expense Trend</h4>
+            <canvas id="expenseChart" height="120"></canvas>
+        </div>
+
+        <div class="card p-4 shadow">
+            <h4>⚠️ Detected Anomalies</h4>
+            {% if anomalies %}
+                <table class="table table-striped mt-3">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in anomalies %}
+                            <tr>
+                                <td>{{ row['date'] }}</td>
+                                <td>{{ row['category'] }}</td>
+                                <td>{{ row['amount'] }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="text-success mt-3">✅ No unusual expenses detected.</p>
+            {% endif %}
+        </div>
+        
+        <hr>
+        <h3 class="mt-4">💡 Recommendations</h3>
+        <ul>
+            {% for tip in tips %}
+                <li>{{ tip }}</li>
+            {% endfor %}
+        </ul>
+
+        <div class="text-center mt-4">
+            <a href="/" class="btn btn-secondary">← Back to Dashboard</a>
+            <a href="/download_report" class="btn btn-success">📥 Download PDF Report</a>
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('expenseChart').getContext('2d');
+        const expenseChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ labels | tojson }},
+                datasets: [{
+                    label: 'Monthly Expenses (₹)',
+                    data: {{ values | tojson }},
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

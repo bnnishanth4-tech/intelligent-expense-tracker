@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Intelligent Expense Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #e3f2fd, #f8f9fa);
+            font-family: 'Poppins', sans-serif;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 1000px;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 700;
+            color: #0d6efd;
+            margin-bottom: 30px;
+        }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            background: #f1f5fb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        form input, form select {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        button[type="submit"] {
+            background-color: #0d6efd;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #0b5ed7;
+        }
+
+        .nav-buttons {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .nav-buttons a {
+            margin: 0 8px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background-color: #0d6efd;
+            color: white;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #e9ecef;
+            transition: 0.3s;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>💰 Intelligent Expense Tracker</h1>
+        <p class="text-end text-muted">Logged in as: {{ current_user.username }}</p>
+        <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+
+        <!-- Expense Form -->
+        <form action="/add" method="post">
+            <input type="date" name="date" class="form-control" required>
+            <input type="text" name="category" placeholder="Category" class="form-control">
+            <input type="number" name="amount" step="0.01" placeholder="Amount" class="form-control" required>
+            <select name="payment_mode" class="form-select">
+                <option>Cash</option>
+                <option>UPI</option>
+                <option>Card</option>
+            </select>
+            <input type="text" name="notes" placeholder="Notes" class="form-control">
+            <button type="submit">➕ Add Expense</button>
+        </form>
+
+        <!-- Navigation Buttons -->
+        <div class="nav-buttons">
+            <a href="/analytics" class="btn btn-outline-primary">📊 View Analytics</a>
+            <a href="/smart_insights" class="btn btn-outline-success">🤖 Smart Insights</a>
+        </div>
+
+        <!-- Expense Table -->
+        <h3 class="text-center text-secondary mb-3">All Expenses</h3>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Amount (₹)</th>
+                        <th>Payment Mode</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in expenses %}
+                    <tr>
+                        <td>{{ e[0] }}</td>
+                        <td>{{ e[1] }}</td>
+                        <td>{{ e[2] }}</td>
+                        <td><strong>₹{{ e[3] }}</strong></td>
+                        <td>{{ e[4] }}</td>
+                        <td>{{ e[5] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            &copy; {{ year or "2025" }} Intelligent Expense Tracker | Developed by Nishanth B.N
+        </footer>
+    </div>
+    <div class="chatbox shadow p-3 rounded" style="position: fixed; bottom: 20px; right: 20px; width: 300px; background: white;">
+  <div id="chatArea" style="height: 200px; overflow-y: auto; font-size: 14px; margin-bottom: 10px;"></div>
+  <input type="text" id="chatInput" placeholder="Ask me anything..." class="form-control">
+</div>
+
+<script>
+document.getElementById("chatInput").addEventListener("keypress", async function(e){
+  if(e.key === "Enter"){
+    const msg = this.value.trim();
+    if(!msg) return;
+    const area = document.getElementById("chatArea");
+    area.innerHTML += `<div><b>You:</b> ${msg}</div>`;
+    this.value = "";
+
+    const res = await fetch("/chatbot", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+    area.innerHTML += `<div><b>Bot:</b> ${data.response}</div>`;
+    area.scrollTop = area.scrollHeight;
+  }
+});
+</script>
+
+</body>
+</html>
